@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Green Campus{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>📊 Dashboard</h1>
+    <p>Welcome, {{ user.first_name|default:user.username }}! You are logged in as <strong>{{ user_role }}</strong></p>
+</div>
+
+<!-- Statistics -->
+<div class="stats">
+    <div class="stat-box">
+        <div class="label">Total Trees Planted</div>
+        <div class="number">{{ total_trees }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Active Locations</div>
+        <div class="number">{{ total_locations }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Donors</div>
+        <div class="number">{{ total_donors }}</div>
+    </div>
+</div>
+
+<!-- Admin Actions -->
+{% if user.role == 'admin' %}
+<div class="card">
+    <h3 style="margin-bottom: 15px;">Admin Actions</h3>
+    <p>
+        <a href="{% url 'trees:add_tree' %}" class="btn">+ Add Tree</a>
+        <a href="{% url 'trees:tree_list' %}" class="btn">View All Trees</a>
+        <a href="{% url 'donations:donation_list' %}" class="btn">Manage Donations</a>
+        <a href="/admin/" class="btn btn-secondary">Admin Panel</a>
+    </p>
+</div>
+{% endif %}
+
+<!-- Recent Trees -->
+<div class="card">
+    <h2 style="margin-bottom: 20px;">🌱 Recently Planted Trees</h2>
+    
+    {% if recent_trees %}
+        <div class="grid">
+            {% for tree in recent_trees %}
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 5px;">
+                    <h4>{{ tree.name }}</h4>
+                    <p><small><strong>Donor:</strong> {{ tree.donor_name }}</small></p>
+                    <p><small><strong>Location:</strong> {{ tree.location }}</small></p>
+                    <p><small><strong>Planted:</strong> {{ tree.date_planted|date:"M d, Y" }}</small></p>
+                    <a href="{% url 'trees:tree_detail' tree.pk %}" style="color: #667eea; text-decoration: none; font-size: 12px;">View →</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No trees planted yet.</p>
+    {% endif %}
+</div>
+
+<!-- Locations Overview -->
+<div class="card">
+    <h2 style="margin-bottom: 20px;">📍 Tree Plantation by Location</h2>
+    
+    {% if locations %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Location Name</th>
+                    <th>Type</th>
+                    <th>Trees Planted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                    <tr>
+                        <td>{{ location.name }}</td>
+                        <td><span class="badge badge-info">{{ location.get_location_type_display }}</span></td>
+                        <td><strong>{{ location.tree_count }}</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No locations configured yet.</p>
+    {% endif %}
+</div>
+
+<!-- Donor Call to Action -->
+<div style="text-align: center; margin-top: 40px; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+    <h3>Ready to Make an Impact? 🌳</h3>
+    <p style="margin: 10px 0; color: #666;">Donate trees and help us build a greener campus!</p>
+    <a href="{% url 'donations:donate_trees' %}" class="btn" style="font-size: 16px;">Donate Trees</a>
+</div>
+{% endblock %}

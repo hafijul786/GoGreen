@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Confirmation - Green Campus Tree Donation{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <!-- Header -->
+        <div class="payment-header">
+            <h1>💳 Payment Confirmation</h1>
+            <p>Please review your donation details before confirming payment</p>
+        </div>
+
+        <!-- Donation Summary -->
+        <div class="donation-summary">
+            <h2>Donation Summary</h2>
+            
+            <div class="summary-item">
+                <span class="label">Donor Name:</span>
+                <span class="value">{{ donation_data.donor_name }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="label">Email:</span>
+                <span class="value">{{ donation_data.donor_email }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="label">Phone:</span>
+                <span class="value">{{ donation_data.donor_phone }}</span>
+            </div>
+            
+            <div class="summary-item highlight">
+                <span class="label">Number of Trees:</span>
+                <span class="value">{{ donation_data.number_of_trees }} {{ donation_data.tree_type }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="label">Location:</span>
+                <span class="value">{{ location.name }}</span>
+            </div>
+            
+            {% if donation_data.message %}
+            <div class="summary-item">
+                <span class="label">Message:</span>
+                <span class="value">{{ donation_data.message }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Payment Method (Simulated) -->
+        <div class="payment-method">
+            <h2>Payment Method</h2>
+            <div class="method-option">
+                <input type="radio" id="card" name="payment_method" value="card" checked>
+                <label for="card">💳 Credit/Debit Card (Simulated)</label>
+                <p class="method-info">This is a simulated payment. No actual charge will be made.</p>
+            </div>
+        </div>
+
+        <!-- Important Notice -->
+        <div class="notice">
+            <div class="notice-icon">ℹ️</div>
+            <div class="notice-content">
+                <h3>Important Notice</h3>
+                <p>
+                    By confirming this donation, you authorize us to plant the specified number of trees 
+                    at the selected location. Our admin team will verify and execute the plantation within 
+                    the next 30 days.
+                </p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <a href="{% url 'donations:donate_trees' %}" class="btn btn-cancel">
+                ← Back to Donation Form
+            </a>
+            
+            <form method="POST" class="payment-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-confirm">
+                    ✓ Confirm & Pay
+                </button>
+            </form>
+        </div>
+
+        <!-- Security Badge -->
+        <div class="security-badge">
+            🔒 Your information is secure. Payments are simulated for demonstration purposes.
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.payment-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* Header */
+.payment-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    text-align: center;
+}
+
+.payment-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2em;
+}
+
+.payment-header p {
+    margin: 0;
+    opacity: 0.95;
+    font-size: 1.05em;
+}
+
+/* Summary Section */
+.donation-summary {
+    padding: 40px;
+    border-bottom: 1px solid #eee;
+}
+
+.donation-summary h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 1.5em;
+    color: #333;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-item.highlight {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 15px 0;
+    border-bottom: none;
+}
+
+.summary-item .label {
+    font-weight: 600;
+    color: #555;
+    flex: 0 0 40%;
+}
+
+.summary-item .value {
+    text-align: right;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Payment Method */
+.payment-method {
+    padding: 40px;
+    border-bottom: 1px solid #eee;
+}
+
+.payment-method h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    color: #333;
+}
+
+.method-option {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.method-option:hover {
+    border-color: #667eea;
+}
+
+.method-option input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.method-option label {
+    cursor: pointer;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+.method-info {
+    margin: 10px 0 0 25px;
+    color: #666;
+    font-size: 0.9em;
+    font-style: italic;
+}
+
+/* Notice Section */
+.notice {
+    background-color: #e3f2fd;
+    border-left: 4px solid #667eea;
+    padding: 20px 40px;
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.notice-icon {
+    font-size: 1.5em;
+    flex-shrink: 0;
+}
+
+.notice-content h3 {
+    margin: 0 0 8px 0;
+    color: #1976d2;
+}
+
+.notice-content p {
+    margin: 0;
+    color: #555;
+    line-height: 1.6;
+    font-size: 0.95em;
+}
+
+/* Button Group */
+.button-group {
+    padding: 40px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.payment-form {
+    flex: 1;
+    min-width: 160px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    font-size: 1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 160px;
+}
+
+.btn-confirm {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+}
+
+.btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(72, 187, 120, 0.3);
+}
+
+.btn-cancel {
+    background-color: #e2e8f0;
+    color: #333;
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    background-color: #cbd5e0;
+    transform: translateY(-2px);
+}
+
+/* Security Badge */
+.security-badge {
+    background-color: #f0fdf4;
+    color: #166534;
+    padding: 15px;
+    text-align: center;
+    font-size: 0.9em;
+    border-top: 1px solid #eee;
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .payment-container {
+        margin: 20px auto;
+    }
+    
+    .payment-header {
+        padding: 30px 20px;
+    }
+    
+    .payment-header h1 {
+        font-size: 1.6em;
+    }
+    
+    .donation-summary,
+    .payment-method,
+    .notice,
+    .button-group {
+        padding: 25px 20px;
+    }
+    
+    .summary-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .summary-item .label {
+        flex: 1 1 100%;
+        margin-bottom: 5px;
+    }
+    
+    .summary-item .value {
+        text-align: left;
+    }
+    
+    .notice {
+        flex-direction: column;
+    }
+    
+    .button-group {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

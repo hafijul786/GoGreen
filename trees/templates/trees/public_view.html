@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Trees - Green Campus{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>🌳 All Trees Planted</h1>
+    <p>Explore our tree plantation initiative and meet our generous donors</p>
+</div>
+
+<!-- Filters -->
+<div class="card">
+    <form method="GET" class="form-row">
+        <div class="form-group">
+            <label for="location">Filter by Location:</label>
+            <select name="location" id="location" onchange="this.form.submit()">
+                <option value="">-- All Locations --</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.id }}" {% if request.GET.location|stringformat:"s" == loc.id|stringformat:"s" %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+<!-- Statistics -->
+<div class="stats">
+    <div class="stat-box">
+        <div class="label">Total Trees Planted</div>
+        <div class="number">{{ total_trees }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Locations</div>
+        <div class="number">{{ total_locations }}</div>
+    </div>
+</div>
+
+<!-- Trees Grid -->
+<div class="grid">
+    {% for tree in trees %}
+        <div class="card">
+            {% if tree.photo %}
+                <img src="{{ tree.photo.url }}" alt="{{ tree.name }}">
+            {% else %}
+                <div style="background: #e9ecef; height: 200px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
+                    No Image Available
+                </div>
+            {% endif %}
+            
+            <div class="card-title">{{ tree.name }}</div>
+            
+            {% if tree.species %}
+                <p><strong>Species:</strong> {{ tree.species }}</p>
+            {% endif %}
+            
+            <p><strong>Donor:</strong> {{ tree.donor_name }}</p>
+            <p><strong>Location:</strong> {{ tree.location }}</p>
+            <p><strong>Planted:</strong> {{ tree.date_planted|date:"M d, Y" }}</p>
+            
+            <span class="badge {% if tree.status == 'alive' %}badge-success{% elif tree.status == 'unhealthy' %}badge-warning{% else %}badge-danger{% endif %}">
+                {{ tree.get_status_display }}
+            </span>
+            
+            <p style="margin-top: 15px;">
+                <a href="{% url 'trees:tree_detail' tree.pk %}" class="btn">View Details</a>
+            </p>
+        </div>
+    {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <p>No trees planted yet. <a href="{% url 'donations:donate_trees' %}">Be the first to donate! 🌱</a></p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Call to Action -->
+<div style="text-align: center; margin-top: 40px;">
+    <h2>Want to plant trees?</h2>
+    <p style="margin: 15px 0; color: #666;">Join our cause and donate trees today!</p>
+    <a href="{% url 'donations:donate_trees' %}" class="btn" style="font-size: 18px; padding: 15px 30px;">Donate Trees Now</a>
+</div>
+{% endblock %}

@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+
+{% block title %}Location Report - Green Campus{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>📊 Location-Wise Report</h1>
+    <p>Overview of trees planted and donations per location</p>
+</div>
+
+<div class="report-container">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card">
+            <div class="card-icon">📍</div>
+            <div class="card-content">
+                <div class="card-number">{{ total_locations }}</div>
+                <div class="card-label">Total Locations</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="card-icon">🌳</div>
+            <div class="card-content">
+                <div class="card-number">{{ total_trees }}</div>
+                <div class="card-label">Trees Planted</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="card-icon">💚</div>
+            <div class="card-content">
+                <div class="card-number">{{ total_donations }}</div>
+                <div class="card-label">Total Donations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Table -->
+    <div class="report-table-wrapper">
+        <h2>Location Details</h2>
+        
+        {% if report_data %}
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Location Name</th>
+                        <th>Type</th>
+                        <th>Trees Planted</th>
+                        <th>Donations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_data %}
+                        <tr class="{% cycle 'row-even' 'row-odd' %}">
+                            <td class="location-name">
+                                <strong>{{ item.location.name }}</strong>
+                            </td>
+                            <td class="location-type">
+                                <span class="badge">{{ item.location.get_location_type_display }}</span>
+                            </td>
+                            <td class="trees-count">
+                                <span class="count-badge trees">{{ item.trees_count }}</span>
+                            </td>
+                            <td class="donations-count">
+                                <span class="count-badge donations">{{ item.donations_count }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="2"><strong>TOTAL</strong></td>
+                        <td><strong>{{ total_trees }}</strong></td>
+                        <td><strong>{{ total_donations }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <p>📭 No locations found.</p>
+                <p>Add locations from the admin panel to see the report.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'trees:dashboard' %}" class="btn btn-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+.report-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.header h1 {
+    font-size: 2.5em;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: #666;
+    font-size: 1.1em;
+}
+
+/* Summary Cards */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.summary-card {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+    font-size: 2.5em;
+}
+
+.card-content {
+    flex: 1;
+}
+
+.card-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 5px;
+}
+
+.card-label {
+    color: #666;
+    font-size: 0.95em;
+}
+
+/* Report Table */
+.report-table-wrapper {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.report-table-wrapper h2 {
+    padding: 20px;
+    border-bottom: 2px solid #f0f0f0;
+    margin: 0;
+    color: #333;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.report-table thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.report-table th {
+    padding: 15px 20px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.report-table td {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.report-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.report-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.row-even {
+    background-color: #ffffff;
+}
+
+.row-odd {
+    background-color: #f8f9fa;
+}
+
+.location-name {
+    color: #333;
+    font-weight: 500;
+}
+
+.location-type {
+    text-align: center;
+}
+
+.badge {
+    display: inline-block;
+    background-color: #e3f2fd;
+    color: #1976d2;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.trees-count,
+.donations-count {
+    text-align: center;
+}
+
+.count-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1.05em;
+}
+
+.count-badge.trees {
+    background-color: #c8e6c9;
+    color: #2e7d32;
+}
+
+.count-badge.donations {
+    background-color: #bbdefb;
+    color: #1565c0;
+}
+
+.total-row {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: bold;
+}
+
+.total-row td {
+    padding: 15px 20px;
+    border-bottom: none;
+}
+
+/* Empty State */
+.empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: #999;
+}
+
+.empty-state p {
+    margin: 10px 0;
+    font-size: 1.1em;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn {
+    padding: 12px 30px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1em;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background-color: #e2e8f0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background-color: #cbd5e0;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .report-container {
+        padding: 15px;
+    }
+    
+    .header h1 {
+        font-size: 2em;
+    }
+    
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .report-table {
+        font-size: 0.9em;
+    }
+    
+    .report-table th,
+    .report-table td {
+        padding: 10px 12px;
+    }
+    
+    .count-badge {
+        padding: 5px 10px;
+        font-size: 0.9em;
+    }
+}
+</style>
+{% endblock %}

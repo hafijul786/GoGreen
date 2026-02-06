@@ -1,0 +1,509 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ location.name }} - Green Campus{% endblock %}
+
+{% block content %}
+<div class="location-detail-container">
+    <!-- Header -->
+    <div class="header-section">
+        <div class="header-content">
+            <h1>{{ location.name }}</h1>
+            <p class="location-type">{{ location.get_location_type_display }}</p>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Left Side: Information -->
+        <div class="info-section">
+            <div class="card">
+                <h2>📍 Location Information</h2>
+                
+                {% if location.description %}
+                    <div class="info-block">
+                        <h3>Description</h3>
+                        <p>{{ location.description }}</p>
+                    </div>
+                {% endif %}
+                
+                {% if location.address %}
+                    <div class="info-block">
+                        <h3>📬 Address</h3>
+                        <p>{{ location.address }}</p>
+                    </div>
+                {% endif %}
+                
+                <div class="info-block">
+                    <h3>🌳 Trees Planted</h3>
+                    <p class="big-number">{{ trees_count }}</p>
+                </div>
+                
+                {% if location.latitude and location.longitude %}
+                    <div class="info-block">
+                        <h3>📍 GPS Coordinates</h3>
+                        <p class="coordinates">
+                            <strong>Latitude:</strong> {{ location.latitude }}<br>
+                            <strong>Longitude:</strong> {{ location.longitude }}
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="info-block no-map">
+                        <p>⚠️ Map coordinates not set. Admin can add them in the admin panel.</p>
+                    </div>
+                {% endif %}
+                
+                <div class="action-buttons">
+                    <a href="{% url 'trees:location_list' %}" class="btn btn-secondary">
+                        ← Back to All Locations
+                    </a>
+                </div>
+            </div>
+
+            <!-- Trees List -->
+            {% if trees %}
+                <div class="card">
+                    <h2>🌲 Trees at This Location</h2>
+                    <div class="trees-list">
+                        {% for tree in trees %}
+                            <div class="tree-item">
+                                <div class="tree-name">{{ tree.name }}</div>
+                                <div class="tree-donor">By: {{ tree.donor_name }}</div>
+                                <div class="tree-date">Planted: {{ tree.date_planted|date:"M d, Y" }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Side: Map -->
+        <div class="map-section">
+            {% if has_coordinates %}
+                <div class="card map-card">
+                    <h2>🗺️ Location Map</h2>
+                    <div id="map" class="map-container"></div>
+                </div>
+            {% else %}
+                <div class="card no-map-card">
+                    <h2>🗺️ Location Map</h2>
+                    <div class="no-map-placeholder">
+                        <p>📍 Map coordinates not available</p>
+                        <p>The admin can add GPS coordinates in the admin panel to show the location on a map.</p>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <!-- QR Code Section -->
+            {% if qr_code %}
+                <div class="card qr-card">
+                    <h2>📱 Scan to Visit</h2>
+                    <div class="qr-container">
+                        <img src="{{ MEDIA_URL }}{{ qr_code }}" alt="Location QR Code" class="qr-image">
+                        <p class="qr-text">Scan this QR code with your phone to visit this location's page</p>
+                        <div class="qr-buttons">
+                            <a href="{{ MEDIA_URL }}{{ qr_code }}" download class="btn btn-download" title="Download QR Code">
+                                📥 Download QR
+                            </a>
+                            <a href="{% url 'trees:print_qr_code' location.id %}" class="btn btn-print" title="Print QR Code">
+                                🖨️ Print QR
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card qr-card">
+                    <h2>📱 QR Code</h2>
+                    <div class="qr-container">
+                        <p class="qr-error">QR code generation failed. Please ensure qrcode library is installed.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet CSS (OpenStreetMap) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<!-- Leaflet JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+    // Only initialize map if coordinates exist
+    {% if has_coordinates %}
+    document.addEventListener('DOMContentLoaded', function() {
+        // Create map centered on the location
+        const latitude = {{ location.latitude }};
+        const longitude = {{ location.longitude }};
+        
+        const map = L.map('map').setView([latitude, longitude], 15);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Add marker at location
+        L.marker([latitude, longitude], {
+            title: '{{ location.name }}'
+        }).addTo(map)
+            .bindPopup('<strong>{{ location.name }}</strong><br>{{ location.address }}');
+        
+        // Add circle to show area
+        L.circle([latitude, longitude], {
+            color: '#667eea',
+            fillColor: '#667eea',
+            fillOpacity: 0.2,
+            radius: 500
+        }).addTo(map);
+    });
+    {% endif %}
+</script>
+
+<style>
+.location-detail-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.header-section h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.5em;
+}
+
+.location-type {
+    margin: 0;
+    font-size: 1.1em;
+    opacity: 0.95;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+}
+
+.card h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+}
+
+.info-block {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.info-block:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.info-block h3 {
+    margin: 0 0 8px 0;
+    color: #667eea;
+    font-size: 0.95em;
+    font-weight: 600;
+}
+
+.info-block p {
+    margin: 0;
+    color: #555;
+    line-height: 1.6;
+}
+
+.big-number {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #667eea;
+    margin: 0;
+}
+
+.coordinates {
+    background-color: #f8f9fa;
+    padding: 12px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 0.9em;
+    color: #333;
+}
+
+.no-map {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.no-map p {
+    color: #856404;
+    margin: 0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 0.95em;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background-color: #e2e8f0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background-color: #cbd5e0;
+    transform: translateY(-2px);
+}
+
+/* Map Section */
+.map-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-card {
+    height: 100%;
+    min-height: 600px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-card h2 {
+    padding: 20px 25px;
+    margin: 0;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.map-container {
+    flex: 1;
+    min-height: 500px;
+    border-radius: 0 0 10px 10px;
+}
+
+.no-map-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    text-align: center;
+}
+
+.no-map-card h2 {
+    padding: 20px;
+    width: 100%;
+}
+
+.no-map-placeholder {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    color: #999;
+}
+
+.no-map-placeholder p {
+    margin: 10px 0;
+    font-size: 1.05em;
+}
+
+/* Trees List */
+.trees-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tree-item {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #48bb78;
+}
+
+.tree-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.tree-donor {
+    color: #666;
+    font-size: 0.9em;
+    margin-bottom: 3px;
+}
+
+.tree-date {
+    color: #999;
+    font-size: 0.85em;
+}
+
+/* QR Code Section */
+.qr-card {
+    margin-top: 20px;
+}
+
+.qr-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.qr-image {
+    width: 180px;
+    height: 180px;
+    border: 3px solid #667eea;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-bottom: 15px;
+}
+
+.qr-text {
+    text-align: center;
+    color: #666;
+    font-size: 0.95em;
+    line-height: 1.5;
+    margin: 0;
+    margin-bottom: 15px;
+}
+
+.qr-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.btn-download {
+    background-color: #48bb78;
+    color: white;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-download:hover {
+    background-color: #38a169;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+}
+
+.btn-download:active {
+    transform: translateY(0);
+}
+
+.btn-print {
+    background-color: #4299e1;
+    color: white;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-print:hover {
+    background-color: #3182ce;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+}
+
+.btn-print:active {
+    transform: translateY(0);
+}
+
+.qr-error {
+    color: #d32f2f;
+    text-align: center;
+    padding: 20px;
+    background-color: #ffebee;
+    border-radius: 5px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .map-container {
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-section {
+        padding: 30px 20px;
+    }
+    
+    .header-section h1 {
+        font-size: 1.8em;
+    }
+    
+    .card {
+        padding: 20px;
+    }
+    
+    .map-container {
+        min-height: 300px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Donation Confirmed - Green Campus{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px;">
+        <h1 style="font-size: 48px; margin: 20px 0;">✅</h1>
+        <h1 style="color: white;">Thank You!</h1>
+        <p style="font-size: 18px; margin: 15px 0;">Your donation has been received successfully.</p>
+    </div>
+
+    <div class="card">
+        <h2>Donation Details</h2>
+        
+        <div style="text-align: left; background: #f9f9f9; padding: 20px; border-radius: 5px; margin: 20px 0;">
+            <p>
+                <strong>Donor Name:</strong><br>
+                {{ donation.donor_name }}
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Email:</strong><br>
+                {{ donation.donor_email|default:"Not provided" }}
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Phone:</strong><br>
+                {{ donation.donor_phone|default:"Not provided" }}
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Number of Trees:</strong><br>
+                <span style="font-size: 24px; color: #667eea; font-weight: bold;">{{ donation.number_of_trees }}</span> {{ donation.tree_type }} trees
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Location:</strong><br>
+                {{ donation.location }}
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Donation Date:</strong><br>
+                {{ donation.donated_at|date:"M d, Y at h:i A" }}
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Status:</strong><br>
+                <span class="badge badge-info">{{ donation.get_status_display }}</span>
+            </p>
+        </div>
+
+        {% if donation.message %}
+            <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #667eea; margin: 20px 0; border-radius: 5px;">
+                <p><strong>Your Message:</strong></p>
+                <p style="margin-top: 10px;">{{ donation.message }}</p>
+            </div>
+        {% endif %}
+
+        <div style="background: #d4edda; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <p style="margin: 0; color: #155724;">
+                <strong>✨ What happens next?</strong><br>
+                Our team will review your donation and plant the trees soon. You'll receive a confirmation email with photos of your trees!
+            </p>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="{% url 'donations:download_certificate' donation.pk %}" class="btn" style="margin-right: 10px; background-color: #1a5c1a;">📥 Download Certificate</a>
+            <a href="{% url 'trees:public_view' %}" class="btn" style="margin-right: 10px;">View All Trees</a>
+            <a href="{% url 'trees:dashboard' %}" class="btn btn-secondary">Go to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card" style="background: #f0f4ff; border-top: 3px solid #667eea;">
+        <h3>Share Your Impact 📢</h3>
+        <p>Tell your friends about your tree donation and inspire others to join the cause!</p>
+        <p style="font-size: 12px; color: #666;">
+            Share: "I just donated {{ donation.number_of_trees }} trees to Green Campus! 🌳 Join me in making a greener future."
+        </p>
+    </div>
+</div>
+{% endblock %}

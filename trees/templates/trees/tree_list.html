@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+
+{% block title %}All Trees - Admin View{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== TREE LIST PAGE STYLES ===== */
+    
+    /* Page Header */
+    .tree-list-header {
+        background: linear-gradient(135deg, #1f5038 0%, #2d6a4f 50%, #2d5a3d 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 16px;
+        margin-bottom: 50px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(31, 80, 56, 0.2);
+    }
+
+    .tree-list-header h1 {
+        font-size: 3em;
+        font-weight: 700;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+    }
+
+    .tree-list-header p {
+        font-size: 1.1em;
+        opacity: 0.95;
+        margin: 0;
+        letter-spacing: 0.3px;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: white;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+        margin-bottom: 50px;
+        border: 1px solid rgba(72, 187, 120, 0.1);
+    }
+
+    .filter-section form {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        align-items: flex-end;
+    }
+
+    .filter-section .form-group {
+        margin-bottom: 0;
+    }
+
+    .filter-section label {
+        font-size: 1em;
+        color: #1a365d;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .filter-section select {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+
+    .filter-section select:focus {
+        border-color: #48bb78;
+        box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+    }
+
+    .filter-section .btn {
+        padding: 12px 30px;
+        font-size: 1em;
+        width: auto;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        border: none;
+        cursor: pointer;
+    }
+
+    .filter-section .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(72, 187, 120, 0.25);
+    }
+
+    /* Summary Stats Section */
+    .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+
+    .summary-card {
+        background: white;
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+        border: 1px solid rgba(72, 187, 120, 0.1);
+        border-left: 5px solid #48bb78;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(72, 187, 120, 0.15);
+    }
+
+    .summary-card .stat-label {
+        font-size: 0.95em;
+        color: #666;
+        font-weight: 500;
+        margin-bottom: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    .summary-card .stat-number {
+        font-size: 2.8em;
+        font-weight: 700;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Trees Table Section */
+    .table-section {
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        border: 1px solid rgba(72, 187, 120, 0.1);
+    }
+
+    .table-section table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        box-shadow: none;
+    }
+
+    .table-section thead {
+        background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+        border-bottom: 2px solid rgba(72, 187, 120, 0.2);
+    }
+
+    .table-section th {
+        padding: 18px 20px;
+        text-align: left;
+        font-weight: 700;
+        color: #1a365d;
+        letter-spacing: 0.3px;
+        font-size: 1em;
+        background: transparent;
+        border-bottom: none;
+    }
+
+    .table-section td {
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: #555;
+        font-size: 0.95em;
+    }
+
+    .table-section tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table-section tbody tr:hover {
+        background: rgba(72, 187, 120, 0.03);
+    }
+
+    .table-section tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-section strong {
+        color: #1a365d;
+        font-weight: 700;
+    }
+
+    /* Status Badges */
+    .badge {
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    /* Action Links */
+    .table-section a {
+        color: #48bb78;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .table-section a:hover {
+        color: #38a169;
+        text-decoration: underline;
+    }
+
+    /* No Trees Message */
+    .no-trees-message {
+        background: white;
+        padding: 50px;
+        border-radius: 14px;
+        text-align: center;
+        color: #666;
+        font-size: 1.1em;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .filter-section form {
+            grid-template-columns: 1fr;
+        }
+
+        .tree-list-header h1 {
+            font-size: 2.4em;
+        }
+
+        .table-section {
+            overflow-x: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .tree-list-header {
+            padding: 40px 25px;
+            margin-bottom: 30px;
+        }
+
+        .tree-list-header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .tree-list-header p {
+            font-size: 1em;
+        }
+
+        .filter-section {
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .filter-section form {
+            gap: 15px;
+        }
+
+        .summary-section {
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            padding: 25px;
+        }
+
+        .summary-card .stat-number {
+            font-size: 2.2em;
+        }
+
+        .table-section th,
+        .table-section td {
+            padding: 12px 15px;
+            font-size: 0.9em;
+        }
+
+        .table-section th {
+            font-size: 0.9em;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .tree-list-header h1 {
+            font-size: 1.8em;
+        }
+
+        .table-section th,
+        .table-section td {
+            padding: 10px 12px;
+            font-size: 0.85em;
+        }
+
+        .summary-section {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-section {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tree-list-header">
+    <h1>📋 All Trees Planted</h1>
+    <p>View and manage all trees in your system</p>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <form method="GET">
+        <div class="form-group">
+            <label for="location">Filter by Location:</label>
+            <select name="location" id="location" onchange="this.form.submit()">
+                <option value="">-- All Locations --</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.id }}" {% if request.GET.location|stringformat:"s" == loc.id|stringformat:"s" %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <a href="{% url 'trees:add_tree' %}" class="btn">+ Add New Tree</a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary Stats -->
+{% if trees %}
+<div class="summary-section">
+    <div class="summary-card">
+        <div class="stat-label">Total Trees</div>
+        <div class="stat-number">{{ trees.count }}</div>
+    </div>
+    <div class="summary-card">
+        <div class="stat-label">Locations</div>
+        <div class="stat-number">{{ locations.count }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Trees Table -->
+<div class="table-section">
+    {% if trees %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Tree Name</th>
+                    <th>Species</th>
+                    <th>Donor</th>
+                    <th>Location</th>
+                    <th>Planted Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tree in trees %}
+                    <tr>
+                        <td><strong>{{ tree.name }}</strong></td>
+                        <td>{{ tree.species|default:"—" }}</td>
+                        <td>{{ tree.donor_name }}</td>
+                        <td>{{ tree.location }}</td>
+                        <td>{{ tree.date_planted|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge {% if tree.status == 'alive' %}badge-success{% elif tree.status == 'unhealthy' %}badge-warning{% else %}badge-danger{% endif %}">
+                                {{ tree.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'trees:tree_detail' tree.pk %}">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="no-trees-message">
+            <p>No trees found. <a href="{% url 'trees:add_tree' %}" style="color: #48bb78; text-decoration: none;">Add your first tree!</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

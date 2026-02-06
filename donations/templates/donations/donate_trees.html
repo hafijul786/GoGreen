@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Donate Trees - Green Campus{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>🌳 Donate Trees</h1>
+    <p>Help us build a greener campus! Donate trees and support our environmental initiative.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1200px; margin: 0 auto;">
+    <!-- Information Section -->
+    <div>
+        <div class="card">
+            <h2>Why Donate Trees?</h2>
+            <ul style="margin-left: 20px; margin-top: 15px;">
+                <li>🌱 <strong>Environmental Impact:</strong> Trees reduce carbon dioxide and produce oxygen</li>
+                <li>🌍 <strong>Combat Climate Change:</strong> Every tree helps fight global warming</li>
+                <li>🏞️ <strong>Beautify Campus:</strong> Make our campus greener and more vibrant</li>
+                <li>💚 <strong>Community Service:</strong> Be part of a larger conservation movement</li>
+                <li>🎓 <strong>Educational Value:</strong> Learn about biodiversity and ecology</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Impact Summary</h2>
+            <p>Your donation helps us:</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>Plant trees across campus and community areas</li>
+                <li>Create green spaces for everyone to enjoy</li>
+                <li>Educate about environmental conservation</li>
+                <li>Track and monitor tree health and growth</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Donation Form -->
+    <div>
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">Donate Now</h2>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="donor_name">Your Name *</label>
+                    <input 
+                        type="text" 
+                        id="donor_name" 
+                        name="donor_name" 
+                        required
+                        placeholder="Full name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="donor_email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="donor_email" 
+                        name="donor_email"
+                        placeholder="your@email.com"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="donor_phone">Phone Number</label>
+                    <input 
+                        type="tel" 
+                        id="donor_phone" 
+                        name="donor_phone"
+                        placeholder="+1 (555) 000-0000"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="number_of_trees">Number of Trees *</label>
+                    <input 
+                        type="number" 
+                        id="number_of_trees" 
+                        name="number_of_trees" 
+                        required
+                        min="1"
+                        value="1"
+                        placeholder="How many trees?"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="tree_type">Type of Tree *</label>
+                    <input 
+                        type="text" 
+                        id="tree_type" 
+                        name="tree_type" 
+                        required
+                        placeholder="e.g., Neem, Banyan, Oak, Mango"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Preferred Location *</label>
+                    <select id="location" name="location" required>
+                        <option value="">-- Select where trees should be planted --</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc.id }}">{{ loc.name }} ({{ loc.get_location_type_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message (Optional)</label>
+                    <textarea 
+                        id="message" 
+                        name="message"
+                        placeholder="Share your inspiration or message..."
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; padding: 15px; font-size: 16px;">
+                    Donate Trees 🌳
+                </button>
+            </form>
+
+            <p style="margin-top: 15px; font-size: 12px; color: #999; text-align: center;">
+                * Required fields
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

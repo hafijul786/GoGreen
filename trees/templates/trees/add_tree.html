@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Tree - Green Campus{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>🌳 Add New Tree</h1>
+    <p>Admin: Register a newly planted tree</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="name">Tree Name *</label>
+            <input type="text" id="name" name="name" required placeholder="e.g., Neem, Banyan, Oak">
+        </div>
+
+        <div class="form-group">
+            <label for="species">Scientific Species (Optional)</label>
+            <input type="text" id="species" name="species" placeholder="e.g., Azadirachta indica">
+        </div>
+
+        <div class="form-group">
+            <label for="donor_name">Donor Name *</label>
+            <input type="text" id="donor_name" name="donor_name" required placeholder="Who is donating this tree?">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location *</label>
+            <select id="location" name="location" required>
+                <option value="">-- Select a location --</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.id }}">{{ loc.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="date_planted">Date Planted *</label>
+            <input type="date" id="date_planted" name="date_planted" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description (Optional)</label>
+            <textarea id="description" name="description" placeholder="Any additional information about the tree..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="photo">Tree Photo (Optional)</label>
+            <input type="file" id="photo" name="photo" accept="image/*">
+            <small style="color: #999;">Upload a photo of the tree. Max 10MB.</small>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button type="submit" class="btn" style="flex: 1;">Add Tree</button>
+            <a href="{% url 'trees:dashboard' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

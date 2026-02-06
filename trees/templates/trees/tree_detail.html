@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tree.name }} - Tree Profile{% endblock %}
+
+{% block content %}
+<div class="tree-profile-container">
+    <!-- Header Banner -->
+    <div class="profile-header">
+        <div class="header-content">
+            <h1>🌳 {{ tree.name }}</h1>
+            {% if tree.species %}
+                <p class="species-name">{{ tree.species }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-grid">
+        <!-- Main Content (Left Side) -->
+        <div class="profile-main">
+            <!-- Tree Image -->
+            <div class="image-section">
+                {% if tree.photo %}
+                    <img src="{{ tree.photo.url }}" alt="{{ tree.name }}" class="tree-image">
+                {% else %}
+                    <div class="image-placeholder">
+                        <p>📸 No Image Available</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Tree Information Card -->
+            <div class="card info-card">
+                <h2>📋 Tree Information</h2>
+                
+                <div class="info-grid">
+                    <!-- Tree Name -->
+                    <div class="info-item">
+                        <span class="info-label">Tree Name</span>
+                        <span class="info-value">{{ tree.name }}</span>
+                    </div>
+
+                    <!-- Species -->
+                    {% if tree.species %}
+                        <div class="info-item">
+                            <span class="info-label">Scientific Name</span>
+                            <span class="info-value">{{ tree.species }}</span>
+                        </div>
+                    {% endif %}
+
+                    <!-- Donor -->
+                    <div class="info-item">
+                        <span class="info-label">🎁 Planted by</span>
+                        <span class="info-value">{{ tree.donor_name }}</span>
+                    </div>
+
+                    <!-- Location -->
+                    {% if tree.location %}
+                        <div class="info-item">
+                            <span class="info-label">📍 Location</span>
+                            <span class="info-value">
+                                <a href="{% url 'trees:location_detail' tree.location.id %}" class="location-link">
+                                    {{ tree.location.name }}
+                                </a>
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    <!-- Date Planted -->
+                    <div class="info-item">
+                        <span class="info-label">📅 Planted Date</span>
+                        <span class="info-value">{{ tree.date_planted|date:"F j, Y" }}</span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="info-item">
+                        <span class="info-label">✓ Current Status</span>
+                        <span class="info-value">
+                            <span class="status-badge status-{{ tree.status }}">
+                                {{ tree.get_status_display }}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description Card -->
+            {% if tree.description %}
+                <div class="card description-card">
+                    <h2>📝 About This Tree</h2>
+                    <p class="description-text">{{ tree.description|linebreaks }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar (Right Side) -->
+        <div class="profile-sidebar">
+            <!-- QR Code Card -->
+            {% if qr_code %}
+                <div class="card qr-card">
+                    <h3>📱 QR Code</h3>
+                    <div class="qr-content">
+                        <img src="{{ MEDIA_URL }}{{ qr_code }}" alt="Tree QR Code" class="qr-image">
+                        <p class="qr-text">Scan to view this tree profile</p>
+                        <a href="{{ MEDIA_URL }}{{ qr_code }}" download class="btn btn-qr-download">
+                            📥 Download QR Code
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Location Card -->
+            {% if tree.location %}
+                <div class="card location-card">
+                    <h3>📍 Planting Location</h3>
+                    <div class="location-content">
+                        <p class="location-name">{{ tree.location.name }}</p>
+                        <p class="location-type">{{ tree.location.get_location_type_display }}</p>
+                        
+                        {% if tree.location.address %}
+                            <p class="location-address">
+                                <strong>Address:</strong><br>
+                                {{ tree.location.address }}
+                            </p>
+                        {% endif %}
+
+                        <a href="{% url 'trees:location_detail' tree.location.id %}" class="btn btn-location">
+                            View Location Details →
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Verification Card (for judges/auditors) -->
+            <div class="card verification-card">
+                <h3>✅ Verification Info</h3>
+                <div class="verification-content">
+                    <p class="verification-text">
+                        This page serves as proof of tree plantation.<br>
+                        <strong>ID:</strong> Tree #{{ tree.id }}
+                    </p>
+                    <p class="verification-date">
+                        <strong>Created:</strong><br>
+                        {{ tree.created_at|date:"M d, Y" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-section">
+        <a href="{% url 'trees:public_view' %}" class="btn btn-secondary">
+            ← Back to All Trees
+        </a>
+        {% if tree.location %}
+            <a href="{% url 'trees:location_detail' tree.location.id %}" class="btn btn-secondary">
+                View Location →
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Styling for Tree Profile Page -->
+<style>
+    .tree-profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #3d5a3d 0%, #2d5016 100%);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .profile-header h1 {
+        margin: 0 0 3px 0;
+        font-size: 2.5em;
+        font-weight: bold;
+    }
+
+    .species-name {
+        margin: 0;
+        font-size: 0.95em;
+        font-style: italic;
+        opacity: 0.95;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .profile-main {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .image-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .tree-image {
+        width: 90%;
+        height: auto;
+        max-height: 400px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-placeholder {
+        background: #ecf0f1;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: #7f8c8d;
+        font-size: 1.2em;
+    }
+
+    .card {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #2ecc71;
+    }
+
+    .card h2 {
+        margin-top: 0;
+        color: #27ae60;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+
+    .card h3 {
+        margin-top: 0;
+        color: #27ae60;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 0.9em;
+        color: #7f8c8d;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 1.1em;
+        color: #2c3e50;
+        font-weight: 500;
+    }
+
+    .location-link {
+        color: #2ecc71;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .location-link:hover {
+        text-decoration: underline;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-alive {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-unhealthy {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-dead {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .description-card {
+        grid-column: 1 / -1;
+    }
+
+    .description-text {
+        line-height: 1.8;
+        color: #555;
+        margin: 0;
+    }
+
+    .profile-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .qr-card {
+        text-align: center;
+    }
+
+    .qr-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .qr-image {
+        width: 180px;
+        height: 180px;
+        padding: 10px;
+        background: #f9f9f9;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+    }
+
+    .qr-text {
+        font-size: 0.9em;
+        color: #7f8c8d;
+        margin: 0;
+    }
+
+    .btn-qr-download {
+        background: #2ecc71;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s;
+        font-size: 0.9em;
+    }
+
+    .btn-qr-download:hover {
+        background: #27ae60;
+    }
+
+    .location-card {
+        background: #f0fdf4;
+        border-left-color: #2ecc71;
+    }
+
+    .location-content {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .location-name {
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0 0 5px 0;
+    }
+
+    .location-type {
+        font-size: 0.9em;
+        color: #7f8c8d;
+        margin: 0;
+    }
+
+    .location-address {
+        font-size: 0.9em;
+        color: #555;
+        margin: 10px 0 0 0;
+        line-height: 1.6;
+    }
+
+    .btn-location {
+        background: #2ecc71;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 600;
+        margin-top: 10px;
+        display: inline-block;
+        transition: background 0.3s;
+        font-size: 0.9em;
+    }
+
+    .btn-location:hover {
+        background: #27ae60;
+    }
+
+    .verification-card {
+        background: #f0f8ff;
+        border-left-color: #3498db;
+    }
+
+    .verification-card h3 {
+        color: #3498db;
+    }
+
+    .verification-content {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.95em;
+        color: #555;
+    }
+
+    .verification-text {
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .verification-date {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 0.9em;
+    }
+
+    .action-section {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        padding-top: 20px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        font-size: 1em;
+    }
+
+    .btn-secondary {
+        background: #95a5a6;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #7f8c8d;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header h1 {
+            font-size: 1.8em;
+        }
+
+        .action-section {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
